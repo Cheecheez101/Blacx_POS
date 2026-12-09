@@ -1,0 +1,1 @@
+Frontend assets and Django-rendered interfaces. Use responsive layouts designed for a Windows touchscreen and manager mobile/desktop browsers.\n

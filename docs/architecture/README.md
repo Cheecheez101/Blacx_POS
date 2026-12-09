@@ -1,0 +1,1 @@
+Document component boundaries, data ownership, local/cloud topology, sync protocol, conflict handling and threat model here.\n

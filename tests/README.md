@@ -1,0 +1,1 @@
+Keep unit, integration and acceptance tests aligned with the SRS requirements and phase gates.\n

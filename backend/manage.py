@@ -1,0 +1,1 @@
+#!/usr/bin/env python\n# Django management entry point will be added when the project is initialized.\n

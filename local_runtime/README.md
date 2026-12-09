@@ -1,0 +1,1 @@
+Local-first runtime documentation: local service startup, local database configuration, health checks, offline operation and safe shutdown. Do not store secrets in this directory.\n
