@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>BLACX POS</h1>
+    <p>Signed in as {{ request.user.get_username }}.</p>
+    <nav>
+      {% if perms.employees.view_employee %}
+        <a href="{% url 'employees:list' %}">Employee accounts</a>
+      {% endif %}
+      <a href="{% url 'accounts:password-change' %}">Change password</a>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sign out</button>
+      </form>
+    </nav>
+  </main>
+</body>
+</html>

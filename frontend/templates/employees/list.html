@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee accounts | BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>Employee accounts</h1>
+    <p><a href="{% url 'accounts:home' %}">Home</a></p>
+    {% if perms.employees.add_employee %}
+      <p><a href="{% url 'employees:create' %}">Create employee</a></p>
+    {% endif %}
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for employee in employees %}
+          <tr>
+            <td>{{ employee.full_name }}</td>
+            <td>{{ employee.user.username }}</td>
+            <td>
+              {% for group in employee.user.groups.all %}
+                {{ group.name }}{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                -
+              {% endfor %}
+            </td>
+            <td>{% if employee.user.is_active %}Active{% else %}Inactive{% endif %}</td>
+            <td>
+              {% if perms.employees.change_employee %}
+                <a href="{% url 'employees:update' employee.pk %}">Edit</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">No employee accounts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

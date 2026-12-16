@@ -1,20 +1,26 @@
-# BLACX POS — Project Structure
+# BLACX POS
 
-This is a proposed Django-based project scaffold for the BLACX POS system.
-It creates the folder layout only; it does not contain application logic,
-database migrations, credentials, or production configuration.
+The BLACX POS Phase 1 Django foundation is in place. It includes environment-based
+development/production settings, a PostgreSQL-backed health check, and foundation tests.
+Business workflows, business models and migrations have not been implemented.
 
-## Proposed stack
-- Python + Django for backend and business rules
-- PostgreSQL for persistent data
-- Django templates + Bootstrap + HTMX for the touchscreen and management UI
-- PWA capabilities for an installable browser-based POS interface
-- A local-first runtime with a controlled, auditable sync service to cloud services
+## Foundation stack
+- Python + Django backend
+- PostgreSQL connection configuration
+- Django template and static-file configuration
 
 ## Important architecture note
 Do not implement offline support by copying databases in both directions.
 Use durable local transactions, an outbox/change journal, idempotent sync operations,
 conflict rules, and monitoring. Define the final local/cloud topology before production.
+
+The database health check returns HTTP 503 when its database query fails. PostgreSQL
+connectivity is not considered verified until a real PostgreSQL connection succeeds.
+
+## Development setup
+
+See `docs/operations/DEVELOPMENT_WORKFLOW.md` for Windows setup, environment variables,
+database verification, server and test commands.
 
 ## Main areas
 - `backend/apps/`: independently maintained business modules
@@ -24,7 +30,7 @@ conflict rules, and monitoring. Define the final local/cloud topology before pro
 - `docs/`: architecture, setup, operating and recovery documentation
 - `tests/`: unit, integration and acceptance tests
 
-## Suggested first implementation order
+## Planned implementation order
 1. `core`, `accounts`, `employees`, `shifts`, `attendance`
 2. `catalog`, `sales`, `payments`, `cash_management`, `receipts`
 3. `inventory`, `audit`, `approvals`, `reports`

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>Sign in</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% if request.GET.next %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+      {% endif %}
+      {{ form.non_field_errors }}
+      {{ form.username.label_tag }} {{ form.username }}
+      {{ form.username.errors }}
+      {{ form.password.label_tag }} {{ form.password }}
+      {{ form.password.errors }}
+      <button type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>

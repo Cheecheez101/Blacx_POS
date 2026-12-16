@@ -1,1 +1,11 @@
-__pycache__/\n*.py[cod]\n.env\n.venv/\nvenv/\n.pytest_cache/\n.mypy_cache/\nstaticfiles/\nmedia/\n*.sqlite3\n.DS_Store\n
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+staticfiles/
+media/
+*.sqlite3
+.DS_Store
