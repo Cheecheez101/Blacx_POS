@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Record selling price | BLACX POS</title></head>
+<body>
+<main>
+  <h1>Record selling price</h1>
+  <p>{{ product.name }} - {{ option.name }}</p>
+  <p><a href="{% url 'catalog:product-detail' product.pk %}">Back to product</a></p>
+  <p>The new price creates a historical record and does not rewrite existing bills.</p>
+  <form method="post">
+    {% csrf_token %}{{ form.as_p }}
+    <button type="submit">Record price</button>
+  </form>
+</main>
+</body>
+</html>

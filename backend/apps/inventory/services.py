@@ -17,15 +17,13 @@ class InitialStockAlreadyRecorded(Exception):
     pass
 
 
-def _matches_opening(movement, stock_item, quantity, unit_cost, reason, actor):
+def _matches_opening(movement, stock_item, quantity, unit_cost, reason):
     return (
         movement.stock_item_id == stock_item.pk
         and movement.movement_type == StockMovement.MovementType.OPENING
         and movement.quantity_delta == quantity
         and movement.unit_cost == unit_cost
         and movement.reason == reason
-        and movement.actor_id == actor.pk
-        and movement.verified_by_id == actor.pk
     )
 
 
@@ -46,7 +44,7 @@ def record_initial_stock(*, stock_item, quantity, unit_cost, reason, actor, sour
             existing = StockMovement.objects.filter(source_id=source_id).first()
             if existing:
                 if _matches_opening(
-                    existing, locked_item, quantity, unit_cost, reason, actor
+                    existing, locked_item, quantity, unit_cost, reason
                 ):
                     return existing
                 raise StockMovementConflict(
@@ -89,7 +87,7 @@ def record_initial_stock(*, stock_item, quantity, unit_cost, reason, actor, sour
     except IntegrityError:
         existing = StockMovement.objects.filter(source_id=source_id).first()
         if existing and _matches_opening(
-            existing, stock_item, quantity, unit_cost, reason, actor
+            existing, stock_item, quantity, unit_cost, reason
         ):
             return existing
         if existing:

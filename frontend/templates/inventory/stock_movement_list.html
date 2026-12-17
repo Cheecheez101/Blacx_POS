@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock movement history | BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>Stock movement history: {{ item.name }}</h1>
+    <p><a href="{% url 'inventory:stock-items' %}">Back to inventory</a></p>
+    <table>
+      <thead>
+        <tr><th>Recorded</th><th>Type</th><th>Quantity change</th><th>Unit cost</th><th>Reason</th><th>Actor</th><th>Verified by</th></tr>
+      </thead>
+      <tbody>
+        {% for movement in movements %}
+          <tr>
+            <td>{{ movement.created_at }}</td>
+            <td>{{ movement.get_movement_type_display }}</td>
+            <td>{{ movement.quantity_delta }} {{ item.base_unit }}</td>
+            <td>{{ movement.unit_cost|default_if_none:"-" }}</td>
+            <td>{{ movement.reason }}</td>
+            <td>{{ movement.actor.get_full_name|default:movement.actor.username }}</td>
+            <td>{{ movement.verified_by.get_full_name|default:movement.verified_by.username|default:"-" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7">No stock movements have been recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ product.name }} | BLACX POS</title></head>
+<body>
+<main>
+  <h1>{{ product.name }}</h1>
+  <p><a href="{% url 'catalog:product-list' %}">Back to products</a></p>
+  <dl>
+    <dt>Code</dt><dd>{{ product.code }}</dd>
+    <dt>Category</dt><dd>{{ product.category.name }}</dd>
+    <dt>Description</dt><dd>{{ product.description|default:"-" }}</dd>
+    <dt>Status</dt><dd>{% if product.is_active %}Active{% else %}Inactive{% endif %}</dd>
+  </dl>
+  {% if perms.catalog.change_product %}
+    <p><a href="{% url 'catalog:product-update' product.pk %}">Edit product</a></p>
+    {% if product.is_active %}
+      <form method="post" action="{% url 'catalog:product-deactivate' product.pk %}">
+        {% csrf_token %}<button type="submit">Deactivate product</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  <h2>Selling options</h2>
+  {% if perms.catalog.add_productsellingoption %}
+    <p><a href="{% url 'catalog:option-create' product.pk %}">Create selling option</a></p>
+  {% endif %}
+  <table>
+    <thead><tr><th>Code</th><th>Name</th><th>Quantity</th><th>Unit</th><th>Status</th><th>Price</th><th></th></tr></thead>
+    <tbody>
+      {% for option in options %}
+      <tr>
+        <td>{{ option.code }}</td><td>{{ option.name }}</td><td>{{ option.quantity }}</td>
+        <td>{{ option.quantity_unit|default:"Pending" }}</td>
+        <td>{% if option.is_active %}Active{% else %}Inactive{% endif %}</td>
+        <td>
+          {% if option.current_unit_price is not None %}{{ option.current_unit_price }}{% else %}-{% endif %}
+        </td>
+        <td>
+          {% if perms.catalog.change_productsellingoption %}
+            <a href="{% url 'catalog:option-update' product.pk option.pk %}">Edit</a>
+            {% if option.is_active %}
+              <form method="post" action="{% url 'catalog:option-deactivate' product.pk option.pk %}">
+                {% csrf_token %}<button type="submit">Deactivate</button>
+              </form>
+            {% endif %}
+          {% endif %}
+          {% if perms.catalog.add_sellingpricehistory %}
+            <a href="{% url 'catalog:price-create' product.pk option.pk %}">Record price</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7">No selling options found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

@@ -13,6 +13,9 @@
       {% if perms.employees.view_employee %}
         <a href="{% url 'employees:list' %}">Employee accounts</a>
       {% endif %}
+      {% if perms.catalog.view_product or perms.catalog.view_productcategory %}
+        <a href="{% url 'catalog:index' %}">Catalogue</a>
+      {% endif %}
       <a href="{% url 'accounts:password-change' %}">Change password</a>
       <form method="post" action="{% url 'accounts:logout' %}">
         {% csrf_token %}

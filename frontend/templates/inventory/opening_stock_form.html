@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Record opening stock | BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>Record opening stock: {{ item.name }}</h1>
+    <p>Opening stock will be entered and verified by your manager account.</p>
+    <p><a href="{% url 'inventory:stock-items' %}">Back to inventory</a></p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Record and verify opening stock</button>
+    </form>
+  </main>
+</body>
+</html>

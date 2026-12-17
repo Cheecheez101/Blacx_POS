@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory | BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>Inventory</h1>
+    {% if perms.inventory.add_stockitem %}
+      <p><a href="{% url 'inventory:stock-item-create' %}">Create stock item</a></p>
+    {% endif %}
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Item</th><th>Location</th><th>On hand</th><th>Unit</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item.code }}</td>
+            <td>{{ item.name }}</td>
+            <td>{{ item.location.name }}</td>
+            <td>{{ item.balance|default_if_none:"0" }}</td>
+            <td>{{ item.base_unit }}</td>
+            <td>
+              <a href="{% url 'inventory:stock-movements' item.pk %}">Movement history</a>
+              {% if perms.inventory.record_initial_stock %}
+                <a href="{% url 'inventory:opening-stock-create' item.pk %}">Record opening stock</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6">No stock items have been created.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

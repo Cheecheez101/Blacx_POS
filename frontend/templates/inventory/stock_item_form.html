@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} | BLACX POS</title>
+</head>
+<body>
+  <main>
+    <h1>{{ title }}</h1>
+    <p><a href="{% url 'inventory:stock-items' %}">Back to inventory</a></p>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Save stock item</button>
+    </form>
+  </main>
+</body>
+</html>

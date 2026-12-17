@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Catalogue | BLACX POS</title></head>
+<body>
+<main>
+  <h1>Catalogue</h1>
+  <p>Categories: {{ category_count }} | Products: {{ product_count }} | Active products: {{ active_product_count }}</p>
+  <nav>
+    <a href="{% url 'catalog:category-list' %}">Categories</a>
+    <a href="{% url 'catalog:product-list' %}">Products</a>
+    <a href="{% url 'accounts:home' %}">Home</a>
+  </nav>
+</main>
+</body>
+</html>
