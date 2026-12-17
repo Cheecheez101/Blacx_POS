@@ -23,6 +23,16 @@ class AccountAuditEvent(models.Model):
     EVENT_PERMISSION_CHANGED = "permission.changed"
     EVENT_PASSWORD_CHANGED = "password.changed"
     EVENT_OWNER_BOOTSTRAPPED = "owner.bootstrapped"
+    EVENT_CATALOG_CATEGORY_CREATED = "catalog.category.created"
+    EVENT_CATALOG_CATEGORY_MODIFIED = "catalog.category.modified"
+    EVENT_CATALOG_CATEGORY_DEACTIVATED = "catalog.category.deactivated"
+    EVENT_CATALOG_PRODUCT_CREATED = "catalog.product.created"
+    EVENT_CATALOG_PRODUCT_MODIFIED = "catalog.product.modified"
+    EVENT_CATALOG_PRODUCT_DEACTIVATED = "catalog.product.deactivated"
+    EVENT_CATALOG_OPTION_CREATED = "catalog.option.created"
+    EVENT_CATALOG_OPTION_MODIFIED = "catalog.option.modified"
+    EVENT_CATALOG_OPTION_DEACTIVATED = "catalog.option.deactivated"
+    EVENT_CATALOG_PRICE_RECORDED = "catalog.price.recorded"
 
     event_type = models.CharField(max_length=64)
     actor = models.ForeignKey(
