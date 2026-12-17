@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from apps.accounts.models import AccountAuditEvent
 
 from .forms import OpeningStockForm, StockItemForm
-from .models import StockItem, StockLocation, StockMovement
+from .models import StockItem, StockMovement
 from .services import (
     InitialStockAlreadyRecorded,
     StockMovementConflict,
@@ -29,9 +29,7 @@ def stock_item_create(request):
     form = StockItemForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
-            location = get_object_or_404(StockLocation, code="bar")
             item = form.save(commit=False)
-            item.location = location
             item.created_by = request.user
             item.save()
             AccountAuditEvent.objects.create(

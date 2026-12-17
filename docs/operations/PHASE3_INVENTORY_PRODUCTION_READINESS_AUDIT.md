@@ -4,6 +4,10 @@
 **Scope:** `inventory.0001_initial`, `inventory.0002_stockmovement_inventory_stockmovement_one_opening_per_item`, inventory models/services/views/forms/signals/tests and migration/role dependencies.  
 **Database safety:** No connection or operation was made against the live `blacx_pos` application database. The PostgreSQL test suite used the configured test runner and `blacx_pos_test_runner` test database. During troubleshooting, one read-only diagnostic query connected as `blacx_pos_test_runner` to its configured maintenance database, `postgres`, to inspect catalog metadata; it performed no writes. No Pochi Langu database or configuration was accessed.
 
+## Later current-state note
+
+A later task reports that both inventory migrations and the database grants workflow are complete, that the Bar location exists, and that no stock items or movements have been created. This audit's original “NOT READY for production migration” finding predates that report; the live database was not independently queried in this follow-up. The remaining Product-to-StockItem mapping, unit/identity and stock deduction decisions are still unresolved.
+
 ## Executive finding
 
 **Application and isolated-test fixes: implemented. Live production migration: NOT READY.**
@@ -156,3 +160,27 @@ Do not execute this plan without explicit project-owner authorization and dated 
 - WAC/COGS treatment for sales, returns, wastage and complimentary movements.
 - Whether additional database trigger defense-in-depth is desired beyond the runtime role's verified least-privilege boundary.
 - Backup RPO/RTO and migration maintenance window.
+
+## Inventory foundation checkpoint — 2026-12-17
+
+- Reviewed stock-item creation/location selection, movement and opening-stock
+  protections, authorization, audit behavior, PostgreSQL privilege tests and the
+  inventory decision register.
+- Added failure-injection coverage proving stock-item creation and its audit event
+  roll back together when audit insertion fails. The view already performs both
+  writes inside one transaction; this adds regression evidence without changing
+  application behavior.
+- Corrected `PHASE3_INVENTORY_PLAN.md`: catalogue models exist, but Product-to-StockItem
+  integration does not. Added stock-item/audit atomicity to the foundation acceptance
+  criteria.
+- SQLite full unit suite: **57 run, 55 passed, 2 PostgreSQL-only skipped**, OK.
+- Isolated PostgreSQL inventory suite: **23/23 passed**, OK using
+  `blacx_pos_test_runner`. This run includes the migration, sequence and runtime
+  privilege verification test.
+- `manage.py check`: **no issues**. `makemigrations --check --dry-run`: **no changes
+  detected**.
+- No migration files, grants or live database state were changed or checked. The
+  migration/grants status remains task-reported; no production database was contacted.
+- Phase 3 remains incomplete. Product/StockItem identity, units, mapping, deduction
+  timing, stock valuation and future workflow decisions remain open; the Phase 2
+  acceptance dependency remains unresolved.

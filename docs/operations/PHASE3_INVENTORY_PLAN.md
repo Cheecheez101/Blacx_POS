@@ -10,9 +10,12 @@ decisions and implementation described in
 
 1. **Inventory foundation and stock movements** (current module)
    - Seed one initial `Bar` stock location.
+   - Assign new stock items to an already configured location; do not create
+     additional locations or infer product mappings during stock-item creation.
    - Give each stock item a non-empty code, name and base unit, unique within its location.
    - Record movements with a stable unique source ID, decimal quantity, actor, reason
      and optional unit-cost snapshot.
+   - Commit stock-item creation and its audit event atomically.
    - Permit opening stock only as a positive, manager-verified movement; allow one
      opening movement per stock item.
    - Make opening-stock retries idempotent and reject a reused source ID with
@@ -77,11 +80,12 @@ decisions and implementation described in
 ## Current module boundaries and open points
 
 - The technical design separates catalogue products from inventory stock items,
-  but no catalogue/product model exists in the inspected implementation. This
-  foundation records stock-item identity directly; the permanent product
-  relationship must be reconciled when the catalogue module is implemented.
-  See `PHASE3_CATALOGUE_INVENTORY_OWNER_DECISIONS.md`; catalogue and stock-item
-  integration are prerequisites to supplier-product implementation.
+  and catalogue models now exist for categories, products, selling options and
+  price history. There is still no Product-to-StockItem foreign key: this
+  foundation records stock-item code, name and base unit independently. Resolve
+  the relationship and any mapping through
+  `PHASE3_CATALOGUE_INVENTORY_OWNER_DECISIONS.md` before catalogue-stock
+  integration or supplier-product implementation.
 - SRS FR-STOCK-001 requires one initial Bar stock location and allows future
   locations. The TDD agrees. This implementation seeds one location and does not
   add location-management UI.

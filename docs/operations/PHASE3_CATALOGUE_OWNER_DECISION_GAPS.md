@@ -3,7 +3,8 @@
 **Status:** No owner approvals are inferred.
 
 This report separates the SRS requirements, TDD proposals and unresolved decisions
-that block Catalogue Foundation implementation.
+that block operational catalogue/inventory integration. The catalogue foundation
+is implemented; no business product or stock mapping is implied.
 
 ## 1. Product identity and SKU granularity
 
@@ -170,26 +171,31 @@ Unresolved:
    but TDD Supplier and Delivery structures lack a SupplierProduct join.
 4. **Deduction timing gap:** The SRS does not approve the TDD's proposed
    reservation/served-confirmation transition.
-5. **Database assumption gap:** Inventory migrations are pending, but production
-   or later deployments may contain StockItem rows; no migration may assume empty
-   data or silently create Product mappings.
+5. **Database assumption gap:** Inventory migrations have been applied according
+   to the current task's stated state. The live database was not independently
+   queried during this review; any future relationship migration must not assume
+   empty StockItem tables or silently create Product mappings.
 6. **Keg/Catalog gap:** The TDD separately defines keg entities and general
    selling options, without an explicit approved relationship for keg size,
    capacity and StockItem.
 
 ## 12. Dependency and implementation readiness
 
-Catalogue Foundation is blocked by owner decisions in identity/SKU, units,
-selling options, stock integration and deactivation. It is not blocked by
-supplier implementation details except that supplier relationships must not be
-designed into Product as a single supplier.
+The Catalogue foundation is implemented, but no initial business catalogue or
+Product-to-StockItem relationship is inferred by that code. Owner decisions in
+identity/SKU, units, selling options, stock integration and deactivation still
+block operational catalogue/inventory integration. Supplier decisions remain
+separate; supplier relationships must not be designed into Product as a single
+supplier.
 
 Proceed only with this sequence after approvals:
 
 1. Record all approved decisions in `DECISION_LOG.md`.
 2. Establish a reviewed data map for existing StockItems.
-3. Implement Catalogue models and effective-dated price history.
-4. Add the additive StockItem Product relationship migration.
+3. Preserve the implemented Catalogue models and effective-dated price history;
+   do not invent initial products, units or prices.
+4. Add the additive StockItem Product relationship migration after explicit
+   decisions and an approved data map.
 5. Review catalogue runtime grants and migration permissions.
 6. Test catalogue, migration, deactivation, prices and StockItem constraints.
 7. Stop before supplier, delivery, WAC, sales, keg or stock-deduction modules.

@@ -19,8 +19,11 @@ migrations or database changes.
 - **Architecture:** `catalog` owns categories, products, selling options and prices;
   `inventory` owns location-specific stock and movements; `suppliers` owns supplier
   and receiving records.
-- **Current implementation:** Only `StockLocation`, `StockItem` and
-  `StockMovement` exist for inventory. There is no catalogue or supplier app.
+- **Current implementation:** Catalogue models for categories, products, selling
+  options and selling-price history exist alongside inventory's `StockLocation`,
+  `StockItem` and `StockMovement`. There is still no Product-to-StockItem foreign
+  key and no supplier app. The current task reports the catalogue and inventory
+  migrations applied; this review did not query the live database.
 - **Approval rule:** Recommended defaults below are choices for the owner, not
   decisions made by this document. Record accepted choices and the approver/date in
   the Decision Log before implementing affected schemas or workflows.
@@ -54,7 +57,10 @@ User 1 ── * StockItem.created_by
 User 1 ── * StockMovement.actor / verified_by
 AccountAuditEvent ── actor FK; stock IDs are audit JSON metadata, not FKs
 
-No ProductCategory, Product, ProductSellingOption, Supplier, or SupplierProduct.
+ProductCategory 1 ── * Product 1 ── * ProductSellingOption
+ProductSellingOption 1 ── * SellingPriceHistory
+
+No Product-to-StockItem FK, Supplier, or SupplierProduct.
 ```
 
 The current `StockItem` owns `code`, `name` and `base_unit`, plus its location and
@@ -86,20 +92,19 @@ component model.
 
 ## 5. Historical data, deactivation and migration impact
 
-- Preserve the two existing inventory migration files; do not rewrite or reset
-  migration history. They are currently unapplied. No migration or database
-  operation is authorized by this register.
-- After the catalogue model is approved, create its own initial migration and an
-  additive Inventory migration depending on it to add the Product FK and
-  `(product, location)` uniqueness for tracked items.
+- Preserve the existing catalogue and inventory migration files; do not rewrite
+  or reset migration history. The current task reports the catalogue and
+  inventory migrations applied; this register does not independently verify the
+  live database.
+- After the product identity, stock-unit and cardinality decisions are approved,
+  add the Product FK and `(product, location)` uniqueness through an additive
+  Inventory migration, with an explicit data-preserving map.
 - The existing StockItem `code` and `name` overlap future Product identity. Decide
   their canonical ownership before migration. If moving them to Product, map
   explicitly and preserve values; do not fuzzy-match names or discard codes.
   Remove/repurpose the old fields only in a later migration after mapped data is
   verified. Do not assume the stock-item table is empty in every deployment;
   where rows exist, require an explicit mapping before enforcing the relationship.
-  Both current inventory migrations are pending in the verified development
-  migration history.
 - Product and supplier deactivation must be status changes, not deletion. Foreign
   keys from stock, movement, supplier, delivery and sales history should protect
   referenced records. Completed delivery lines retain snapshots of product and

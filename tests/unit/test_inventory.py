@@ -90,7 +90,12 @@ class InventoryFoundationTests(TestCase):
 
         response = self.client.post(
             reverse("inventory:stock-item-create"),
-            {"code": "GIN-001", "name": "Gin", "base_unit": "ml"},
+            {
+                "location": self.location.pk,
+                "code": "GIN-001",
+                "name": "Gin",
+                "base_unit": "ml",
+            },
         )
 
         self.assertRedirects(response, reverse("inventory:stock-items"))
@@ -104,6 +109,76 @@ class InventoryFoundationTests(TestCase):
                 metadata__stock_item_id=item.pk,
             ).exists()
         )
+
+    def test_stock_item_and_audit_event_roll_back_together_on_audit_failure(self):
+        self.client.force_login(self.manager)
+
+        with patch(
+            "apps.inventory.views.AccountAuditEvent.objects.create",
+            side_effect=RuntimeError("injected audit failure"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "injected audit failure"):
+                self.client.post(
+                    reverse("inventory:stock-item-create"),
+                    {
+                        "location": self.location.pk,
+                        "code": "ATOMIC-001",
+                        "name": "Atomic test item",
+                        "base_unit": "each",
+                    },
+                )
+
+        self.assertFalse(StockItem.objects.filter(code="ATOMIC-001").exists())
+        self.assertFalse(
+            AccountAuditEvent.objects.filter(
+                event_type="inventory.stock_item_created",
+                actor=self.manager,
+            ).exists()
+        )
+
+    def test_manager_can_assign_stock_item_to_an_existing_location(self):
+        test_location = StockLocation.objects.create(
+            code="test-stockroom",
+            name="Test stockroom",
+        )
+        self.client.force_login(self.manager)
+
+        response = self.client.post(
+            reverse("inventory:stock-item-create"),
+            {
+                "location": test_location.pk,
+                "code": "TEST-001",
+                "name": "Test item",
+                "base_unit": "each",
+            },
+        )
+
+        self.assertRedirects(response, reverse("inventory:stock-items"))
+        item = StockItem.objects.get(code="TEST-001")
+        self.assertEqual(item.location, test_location)
+        self.assertTrue(
+            AccountAuditEvent.objects.filter(
+                event_type="inventory.stock_item_created",
+                actor=self.manager,
+                metadata__location_id=test_location.pk,
+            ).exists()
+        )
+
+    def test_manager_cannot_assign_stock_item_to_an_unknown_location(self):
+        self.client.force_login(self.manager)
+
+        response = self.client.post(
+            reverse("inventory:stock-item-create"),
+            {
+                "location": 999999,
+                "code": "INVALID-001",
+                "name": "Invalid item",
+                "base_unit": "each",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(StockItem.objects.filter(code="INVALID-001").exists())
 
     def test_bartender_cannot_access_inventory_ui(self):
         self.client.force_login(self.bartender)

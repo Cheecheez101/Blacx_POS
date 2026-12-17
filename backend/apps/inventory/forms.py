@@ -8,7 +8,7 @@ from .models import StockItem
 class StockItemForm(forms.ModelForm):
     class Meta:
         model = StockItem
-        fields = ["code", "name", "base_unit"]
+        fields = ["location", "code", "name", "base_unit"]
 
     def clean_code(self):
         return self.cleaned_data["code"].strip()
